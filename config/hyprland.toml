@@ -1,0 +1,61 @@
+# HyprlandCypher example configuration (copy to %APPDATA%\HyprlandCypher\config.toml)
+
+theme = "cyber-lavender"
+locale = "en"
+
+[bar]
+height = 44
+top = 8
+margin = 10
+monitor = "primary"
+
+[gaps]
+inner = 8
+outer = 12
+
+[border]
+width = 2
+active_color = "#C9A7FF"
+
+[tiling]
+enabled = true
+mode = "dwindle"      # "dwindle" or "master"
+master_ratio = 0.6
+gap = 8
+poll_ms = 150
+
+float_rules = ["Settings", "Task Manager", "Calculator", "CalculatorApp"]
+
+[[workspace_rules]]
+process = "explorer"
+workspace = 1
+
+[[scratchpads]]
+hotkey = "ALT+`"
+process = "notepad"
+
+[hotkeys]
+reload = "ALT+SHIFT+R"
+launcher = "ALT+SPACE"
+cycle_layout = "ALT+SHIFT+L"
+toggle_tiling = "ALT+SHIFT+T"
+workspace_prefix = "ALT+"
+
+[widgets]
+fastfetch = true
+clock = true
+cava = true
+btop = true
+matrix = false
+
+[widgets_config]
+image = ""
+cava_sensitivity = 1.4
+matrix_density = 60
+btop_interval_ms = 1000
+
+[server]
+port = 47820
+
+[notifications]
+max = 20

@@ -1,0 +1,14 @@
+{
+  "name": "hyprlandcypher",
+  "version": "0.1.0",
+  "private": true,
+  "description": "HyprlandCypher - Hyprland-style desktop environment for Windows",
+  "workspaces": ["shared-ts", "ui-svelte"],
+  "scripts": {
+    "build": "bun run --cwd shared-ts test && bun run --cwd shared-ts validate:locales && bun run --cwd shared-ts audit:xss && bun run --cwd ui-svelte build",
+    "test": "bun run --cwd shared-ts test",
+    "validate:locales": "bun run --cwd shared-ts validate:locales",
+    "audit:xss": "bun run --cwd shared-ts audit:xss"
+  },
+  "license": "MIT"
+}

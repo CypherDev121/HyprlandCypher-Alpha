@@ -1,0 +1,26 @@
+{
+  "id": "kanagawa",
+  "name": "Kanagawa",
+  "author": "CypherDev121",
+  "mode": "dark",
+  "colors": {
+    "bg": "#1F1F28",
+    "bgAlt": "#16161D",
+    "surface": "#2A2A37",
+    "surfaceAlt": "#363646",
+    "text": "#DCD7BA",
+    "textMuted": "#9A988E",
+    "accent": "#7E9CD8",
+    "accentAlt": "#957FB8",
+    "border": "#54546D",
+    "borderActive": "#7E9CD8",
+    "danger": "#E46876",
+    "warning": "#E6C384",
+    "success": "#98BB6C",
+    "info": "#7FB4CA"
+  },
+  "glass": { "blur": 20, "opacity": 0.62, "saturate": 1.4 },
+  "radius": { "pill": 999, "window": 16 },
+  "borderWidth": 2,
+  "gaps": { "inner": 8, "outer": 12 }
+}

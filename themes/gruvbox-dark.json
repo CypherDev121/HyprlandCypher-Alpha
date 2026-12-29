@@ -1,0 +1,26 @@
+{
+  "id": "gruvbox-dark",
+  "name": "Gruvbox Dark",
+  "author": "CypherDev121",
+  "mode": "dark",
+  "colors": {
+    "bg": "#1D2021",
+    "bgAlt": "#282828",
+    "surface": "#32302F",
+    "surfaceAlt": "#3C3836",
+    "text": "#EBDBB2",
+    "textMuted": "#A89984",
+    "accent": "#D79921",
+    "accentAlt": "#FE8019",
+    "border": "#504945",
+    "borderActive": "#FABD2F",
+    "danger": "#FB4934",
+    "warning": "#FABD2F",
+    "success": "#B8BB26",
+    "info": "#83A598"
+  },
+  "glass": { "blur": 16, "opacity": 0.65, "saturate": 1.3 },
+  "radius": { "pill": 999, "window": 14 },
+  "borderWidth": 2,
+  "gaps": { "inner": 8, "outer": 12 }
+}

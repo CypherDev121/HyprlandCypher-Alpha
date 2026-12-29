@@ -1,0 +1,26 @@
+{
+  "id": "rose-pine",
+  "name": "Rosé Pine",
+  "author": "CypherDev121",
+  "mode": "dark",
+  "colors": {
+    "bg": "#191724",
+    "bgAlt": "#1F1D2E",
+    "surface": "#26233A",
+    "surfaceAlt": "#2A273F",
+    "text": "#E0DEF4",
+    "textMuted": "#908CAA",
+    "accent": "#C4A7E7",
+    "accentAlt": "#EBBCBA",
+    "border": "#403D52",
+    "borderActive": "#C4A7E7",
+    "danger": "#EB6F92",
+    "warning": "#F6C177",
+    "success": "#9CCFD8",
+    "info": "#31748F"
+  },
+  "glass": { "blur": 22, "opacity": 0.58, "saturate": 1.5 },
+  "radius": { "pill": 999, "window": 18 },
+  "borderWidth": 2,
+  "gaps": { "inner": 8, "outer": 12 }
+}

@@ -1,0 +1,26 @@
+{
+  "id": "catppuccin-mocha",
+  "name": "Catppuccin Mocha",
+  "author": "CypherDev121",
+  "mode": "dark",
+  "colors": {
+    "bg": "#1E1E2E",
+    "bgAlt": "#181825",
+    "surface": "#24273A",
+    "surfaceAlt": "#313244",
+    "text": "#CDD6F4",
+    "textMuted": "#A6ADC8",
+    "accent": "#CBA6F7",
+    "accentAlt": "#B4BEFE",
+    "border": "#45475A",
+    "borderActive": "#CBA6F7",
+    "danger": "#F38BA8",
+    "warning": "#F9E2AF",
+    "success": "#A6E3A1",
+    "info": "#89B4FA"
+  },
+  "glass": { "blur": 18, "opacity": 0.6, "saturate": 1.5 },
+  "radius": { "pill": 999, "window": 16 },
+  "borderWidth": 2,
+  "gaps": { "inner": 8, "outer": 12 }
+}

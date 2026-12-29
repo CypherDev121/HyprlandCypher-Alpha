@@ -1,0 +1,196 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version to build (without leading v)'
+        required: false
+        default: '0.1.0'
+
+permissions:
+  contents: write
+
+jobs:
+  build-and-release:
+    name: Build, verify and publish release
+    runs-on: windows-latest
+    env:
+      VT_API_KEY: ${{ secrets.VT_API_KEY }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Resolve version
+        id: version
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [ "${GITHUB_REF_TYPE}" = "tag" ]; then
+            VERSION="${GITHUB_REF_NAME#v}"
+          else
+            VERSION="${{ github.event.inputs.version }}"
+            VERSION="${VERSION#v}"
+          fi
+          [ -n "$VERSION" ] || VERSION="0.1.0"
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          echo "Building HyprlandCypher $VERSION"
+
+      - name: Set up Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: x86_64-pc-windows-msvc
+
+      - name: Cache Rust build
+        uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: core-rs
+
+      - name: Set up Bun
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: latest
+
+      - name: Install workspace dependencies
+        shell: bash
+        run: bun install
+
+      - name: Unit tests, locale validation and XSS audit
+        shell: bash
+        run: |
+          set -euo pipefail
+          bun run test
+          bun run validate:locales
+          bun run audit:xss
+
+      - name: Rust tests
+        shell: bash
+        run: cargo test --release --manifest-path core-rs/Cargo.toml
+
+      - name: Build HyprlandCypher.exe
+        shell: bash
+        run: cargo build --release --manifest-path core-rs/Cargo.toml
+
+      - name: Build UI
+        shell: bash
+        run: bun run --cwd ui-svelte build
+
+      - name: Assemble staging folder
+        shell: bash
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          set -euo pipefail
+          rm -rf dist
+          mkdir -p dist/staging/ui dist/staging/themes dist/staging/locales dist/staging/config
+          cp core-rs/target/release/HyprlandCypher.exe dist/staging/HyprlandCypher.exe
+          cp -r ui-svelte/dist/. dist/staging/ui/
+          cp themes/*.json dist/staging/themes/
+          cp locales/*.json dist/staging/locales/
+          cp config/hyprland.toml dist/staging/config/hyprland.toml
+          cp installer/nsis/LICENSE.txt dist/staging/LICENSE.txt
+          test -f dist/staging/HyprlandCypher.exe
+          test -f dist/staging/ui/index.html
+
+      - name: Install NSIS
+        shell: bash
+        run: choco install nsis -y --no-progress
+
+      - name: Build Uninstall.exe and HyprlandCypher-Setup.exe
+        shell: bash
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          set -euo pipefail
+          MAKENSIS="/c/Program Files (x86)/NSIS/makensis.exe"
+          if [ ! -f "$MAKENSIS" ]; then
+            MAKENSIS="$(command -v makensis)"
+          fi
+          export MSYS2_ARG_CONV_EXCL='*'
+          "$MAKENSIS" "/DVERSION=${VERSION}" "/DOUTFILE=$(pwd -W)/dist/Uninstall.exe" installer/nsis/Uninstall.nsi
+          cp dist/Uninstall.exe dist/staging/Uninstall.exe
+          "$MAKENSIS" "/DVERSION=${VERSION}" "/DSOURCE_DIR=$(pwd -W)/dist/staging" "/DOUTFILE=$(pwd -W)/dist/HyprlandCypher-Setup.exe" installer/nsis/HyprlandCypher.nsi
+          cp dist/staging/HyprlandCypher.exe dist/HyprlandCypher.exe
+          test -f dist/HyprlandCypher.exe
+          test -f dist/Uninstall.exe
+          test -f dist/HyprlandCypher-Setup.exe
+
+      - name: Generate SHA256SUMS.txt
+        shell: bash
+        run: |
+          set -euo pipefail
+          (cd dist && sha256sum --text HyprlandCypher.exe Uninstall.exe HyprlandCypher-Setup.exe > SHA256SUMS.txt)
+          cat dist/SHA256SUMS.txt
+
+      - name: VirusTotal verification (optional, requires VT_API_KEY secret)
+        if: ${{ env.VT_API_KEY != '' }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          bash scripts/virustotal.sh dist/HyprlandCypher.exe dist/Uninstall.exe dist/HyprlandCypher-Setup.exe
+
+      - name: Note when VirusTotal verification is skipped
+        if: ${{ env.VT_API_KEY == '' }}
+        shell: bash
+        run: echo "::notice::VT_API_KEY secret is not set. VirusTotal verification was skipped."
+
+      - name: Build release body
+        shell: bash
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+          TAG: ${{ github.ref_type == 'tag' && github.ref_name || format('v{0}', steps.version.outputs.version) }}
+        run: |
+          set -euo pipefail
+          if [ -f ".github/release-notes/${TAG}.md" ]; then
+            cp ".github/release-notes/${TAG}.md" release-body.md
+          else
+            {
+              echo "# HyprlandCypher ${TAG}"
+              echo
+              echo "Automated build of HyprlandCypher ${VERSION}."
+              echo
+              echo "## Assets"
+              echo
+              echo "- \`HyprlandCypher.exe\` - desktop daemon and CLI"
+              echo "- \`HyprlandCypher-Setup.exe\` - Windows installer"
+              echo "- \`Uninstall.exe\` - standalone uninstaller"
+              echo "- \`SHA256SUMS.txt\` - SHA-256 checksums"
+              echo
+              echo "Verify downloads with \`sha256sum -c SHA256SUMS.txt\` (or \`Get-FileHash\` on Windows)."
+            } > release-body.md
+          fi
+          echo "TAG=${TAG}" >> "$GITHUB_ENV"
+
+      - name: Publish GitHub Release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release delete "$TAG" --yes
+          fi
+          gh release create "$TAG" \
+            dist/HyprlandCypher.exe \
+            dist/Uninstall.exe \
+            dist/HyprlandCypher-Setup.exe \
+            dist/SHA256SUMS.txt \
+            --title "HyprlandCypher ${TAG}" \
+            --notes-file release-body.md
+
+      - name: Write checksums to job summary
+        if: always()
+        shell: bash
+        run: |
+          if [ -f dist/SHA256SUMS.txt ]; then
+            {
+              echo "## SHA-256 checksums"
+              echo
+              echo '```'
+              cat dist/SHA256SUMS.txt
+              echo '```'
+            } >> "$GITHUB_STEP_SUMMARY"
+          fi

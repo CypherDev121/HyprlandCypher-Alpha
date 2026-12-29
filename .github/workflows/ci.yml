@@ -1,0 +1,179 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  audit-and-tests:
+    name: Audit, XSS scan and unit tests
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Bun
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: latest
+
+      - name: Set up Node.js (for tooling)
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install workspace dependencies
+        run: |
+          if [ -f bun.lock ] || [ -f bun.lockb ]; then
+            bun install --frozen-lockfile
+          else
+            bun install
+          fi
+
+      - name: Secret scan (no hardcoded API keys)
+        run: |
+          set -euo pipefail
+          echo "Scanning tracked files for hardcoded VirusTotal keys..."
+          if grep -rInE 'VT_API_KEY[[:space:]]*=[[:space:]]*["'"'"']?[A-Za-z0-9_-]{16,}' \
+              --exclude-dir=.git --exclude-dir=node_modules --exclude-dir=target --exclude-dir=dist . ; then
+            echo "::error::Possible hardcoded VT_API_KEY value found."
+            exit 1
+          fi
+          if grep -rInE 'x-apikey:[[:space:]]*["'"'"']?[A-Za-z0-9]{24,}' \
+              --exclude-dir=.git --exclude-dir=node_modules --exclude-dir=target --exclude-dir=dist . ; then
+            echo "::error::Possible hardcoded VirusTotal API key found."
+            exit 1
+          fi
+          if grep -rInE '(api[_-]?key|API_KEY)[[:space:]]*[:=][[:space:]]*["'"'"'][a-fA-F0-9]{64}["'"'"']' \
+              --exclude-dir=.git --exclude-dir=node_modules --exclude-dir=target --exclude-dir=dist . ; then
+            echo "::error::Possible hardcoded 64-hex API key found."
+            exit 1
+          fi
+          echo "Secret scan passed."
+
+      - name: Check locale count (70+ languages)
+        run: |
+          set -euo pipefail
+          count=$(find locales -maxdepth 1 -name '*.json' -type f | wc -l | tr -d ' ')
+          echo "Locale files found: $count"
+          if [ "$count" -lt 70 ]; then
+            echo "::error::Expected at least 70 locale files in locales/, found $count."
+            exit 1
+          fi
+
+      - name: Unit tests (shared-ts)
+        run: bun run test
+
+      - name: Validate locales
+        run: bun run validate:locales
+
+      - name: XSS audit
+        run: bun run audit:xss
+
+      - name: Build UI
+        run: bun run --cwd ui-svelte build
+
+  windows-build:
+    name: Windows build (exe + installer)
+    needs: audit-and-tests
+    runs-on: windows-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: x86_64-pc-windows-msvc
+
+      - name: Cache Rust build
+        uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: core-rs
+
+      - name: Set up Bun
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: latest
+
+      - name: Rust tests
+        shell: bash
+        run: cargo test --release --manifest-path core-rs/Cargo.toml
+
+      - name: Build HyprlandCypher.exe
+        shell: bash
+        run: cargo build --release --manifest-path core-rs/Cargo.toml
+
+      - name: Install workspace dependencies
+        shell: bash
+        run: bun install
+
+      - name: Build UI
+        shell: bash
+        run: bun run --cwd ui-svelte build
+
+      - name: Assemble staging folder
+        shell: bash
+        run: |
+          set -euo pipefail
+          rm -rf dist
+          mkdir -p dist/staging/ui dist/staging/themes dist/staging/locales dist/staging/config
+          cp core-rs/target/release/HyprlandCypher.exe dist/staging/HyprlandCypher.exe
+          cp -r ui-svelte/dist/. dist/staging/ui/
+          cp themes/*.json dist/staging/themes/
+          cp locales/*.json dist/staging/locales/
+          cp config/hyprland.toml dist/staging/config/hyprland.toml
+          cp installer/nsis/LICENSE.txt dist/staging/LICENSE.txt
+          test -f dist/staging/HyprlandCypher.exe
+          test -f dist/staging/ui/index.html
+          echo "Staging folder ready:"
+          find dist/staging -maxdepth 2 | head -30
+
+      - name: Install NSIS
+        shell: bash
+        run: choco install nsis -y --no-progress
+
+      - name: Build Uninstall.exe and HyprlandCypher-Setup.exe
+        shell: bash
+        run: |
+          set -euo pipefail
+          MAKENSIS="/c/Program Files (x86)/NSIS/makensis.exe"
+          if [ ! -f "$MAKENSIS" ]; then
+            MAKENSIS="$(command -v makensis)"
+          fi
+          export MSYS2_ARG_CONV_EXCL='*'
+          "$MAKENSIS" /DVERSION=0.1.0 "/DOUTFILE=$(pwd -W)/dist/Uninstall.exe" installer/nsis/Uninstall.nsi
+          cp dist/Uninstall.exe dist/staging/Uninstall.exe
+          "$MAKENSIS" /DVERSION=0.1.0 "/DSOURCE_DIR=$(pwd -W)/dist/staging" "/DOUTFILE=$(pwd -W)/dist/HyprlandCypher-Setup.exe" installer/nsis/HyprlandCypher.nsi
+          cp dist/staging/HyprlandCypher.exe dist/HyprlandCypher.exe
+          test -f dist/HyprlandCypher.exe
+          test -f dist/Uninstall.exe
+          test -f dist/HyprlandCypher-Setup.exe
+
+      - name: Generate SHA256SUMS.txt
+        shell: bash
+        run: |
+          set -euo pipefail
+          (cd dist && sha256sum --text HyprlandCypher.exe Uninstall.exe HyprlandCypher-Setup.exe > SHA256SUMS.txt)
+          cat dist/SHA256SUMS.txt
+
+      - name: Upload Windows artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: hyprlandcypher-windows
+          path: |
+            dist/HyprlandCypher.exe
+            dist/Uninstall.exe
+            dist/HyprlandCypher-Setup.exe
+            dist/SHA256SUMS.txt
+          if-no-files-found: error
+          retention-days: 14

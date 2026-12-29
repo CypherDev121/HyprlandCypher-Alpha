@@ -1,0 +1,84 @@
+@use "sass:map";
+@use "tokens" as t;
+@use "mixins" as m;
+@use "animations";
+@use "base";
+@use "themes/cyber-lavender" as cyber;
+@use "themes/obsidian-dark" as obsidian;
+@use "themes/catppuccin-mocha" as catppuccin;
+@use "themes/tokyo-night" as tokyo;
+@use "themes/nord" as nord;
+@use "themes/gruvbox-dark" as gruvbox;
+@use "themes/rose-pine" as rosepine;
+@use "themes/dracula" as dracula;
+@use "themes/onedark" as onedark;
+@use "themes/kanagawa" as kanagawa;
+@use "themes/everforest" as everforest;
+@use "themes/solarized-dark" as solarized;
+
+$themes: (
+  "cyber-lavender": cyber.$tokens,
+  "obsidian-dark": obsidian.$tokens,
+  "catppuccin-mocha": catppuccin.$tokens,
+  "tokyo-night": tokyo.$tokens,
+  "nord": nord.$tokens,
+  "gruvbox-dark": gruvbox.$tokens,
+  "rose-pine": rosepine.$tokens,
+  "dracula": dracula.$tokens,
+  "onedark": onedark.$tokens,
+  "kanagawa": kanagawa.$tokens,
+  "everforest": everforest.$tokens,
+  "solarized-dark": solarized.$tokens,
+);
+
+// Default theme on :root so the UI paints correctly before JS applies a theme.
+:root {
+  @include m.emit-theme-vars(cyber.$tokens);
+  color-scheme: dark;
+}
+
+@each $name, $tokens in $themes {
+  .theme-#{$name} {
+    @include m.emit-theme-vars($tokens);
+  }
+}
+
+// Utility layer shared by components.
+.hypr-divider {
+  height: 1px;
+  width: 100%;
+  background: linear-gradient(90deg, transparent, var(--hypr-border), transparent);
+}
+
+.hypr-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.125rem 0.5rem;
+  border-radius: var(--hypr-radius-pill);
+  background: color-mix(in srgb, var(--hypr-accent) 16%, transparent);
+  color: var(--hypr-accent);
+  font-size: t.$text-xs;
+  font-weight: t.$weight-semibold;
+}
+
+.hypr-kbd {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 1.375rem;
+  padding: 0.0625rem 0.375rem;
+  border-radius: 0.375rem;
+  border: 1px solid var(--hypr-border);
+  background: color-mix(in srgb, var(--hypr-surface-alt) 70%, transparent);
+  font-family: t.$font-mono;
+  font-size: t.$text-xs;
+  color: var(--hypr-text-muted);
+}
+
+.hypr-gradient-text {
+  background: linear-gradient(120deg, var(--hypr-accent), var(--hypr-accent-alt));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}

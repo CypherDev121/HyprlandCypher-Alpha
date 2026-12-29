@@ -1,0 +1,19 @@
+{
+  "name": "@hyprlandcypher/shared",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Shared TypeScript types, IPC protocol, validation, sanitization and i18n tooling for HyprlandCypher",
+  "license": "MIT",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "test": "bun test",
+    "validate:locales": "bun run scripts/validate-locales.ts",
+    "audit:xss": "bun run scripts/xss-audit.ts"
+  },
+  "devDependencies": {
+    "typescript": "^5.9.0"
+  }
+}

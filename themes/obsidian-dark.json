@@ -1,0 +1,26 @@
+{
+  "id": "obsidian-dark",
+  "name": "Obsidian Dark",
+  "author": "CypherDev121",
+  "mode": "dark",
+  "colors": {
+    "bg": "#0A0A0C",
+    "bgAlt": "#16181D",
+    "surface": "#16181D",
+    "surfaceAlt": "#1F222A",
+    "text": "#E8E8EE",
+    "textMuted": "#8B8FA0",
+    "accent": "#A78BFA",
+    "accentAlt": "#7C6CFF",
+    "border": "#2A2D36",
+    "borderActive": "#A78BFA",
+    "danger": "#F87171",
+    "warning": "#FBBF24",
+    "success": "#34D399",
+    "info": "#60A5FA"
+  },
+  "glass": { "blur": 20, "opacity": 0.62, "saturate": 1.4 },
+  "radius": { "pill": 999, "window": 16 },
+  "borderWidth": 2,
+  "gaps": { "inner": 8, "outer": 12 }
+}

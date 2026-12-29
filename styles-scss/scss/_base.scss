@@ -1,0 +1,105 @@
+@use "tokens" as t;
+@use "mixins" as m;
+
+// Reset
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html,
+body {
+  width: 100%;
+  height: 100%;
+  background: transparent;
+  color: var(--hypr-text);
+  font-family: t.$font-sans;
+  font-size: 14px;
+  line-height: 1.45;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  overflow: hidden;
+  user-select: none;
+}
+
+button,
+input,
+select {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: none;
+}
+
+button {
+  cursor: pointer;
+  @include m.focus-ring;
+}
+
+input,
+select {
+  @include m.focus-ring;
+}
+
+ul,
+ol {
+  list-style: none;
+}
+
+canvas {
+  display: block;
+}
+
+.hypr-root {
+  position: relative;
+  width: 100vw;
+  height: 100vh;
+  overflow: hidden;
+  color: var(--hypr-text);
+}
+
+.hypr-glass {
+  @include m.glass;
+}
+
+.hypr-scroll {
+  @include m.scrollbar;
+}
+
+.hypr-truncate {
+  @include m.truncate;
+}
+
+.hypr-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+.hypr-muted {
+  color: var(--hypr-text-muted);
+}
+
+.hypr-mono {
+  font-family: t.$font-mono;
+}
+
+.hypr-accent-text {
+  color: var(--hypr-accent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+}

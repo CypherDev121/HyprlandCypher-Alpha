@@ -1,0 +1,120 @@
+@use "sass:map";
+@use "tokens" as t;
+
+// Glassmorphism surface: translucent fill + backdrop blur + saturation boost.
+@mixin glass($opacity: var(--hypr-glass-opacity, #{t.$glass-opacity}), $blur: var(--hypr-glass-blur, #{t.$glass-blur}), $saturate: var(--hypr-glass-saturate, #{t.$glass-saturate})) {
+  background: color-mix(in srgb, var(--hypr-surface) calc(#{$opacity} * 100%), transparent);
+  backdrop-filter: blur(#{$blur}) saturate(#{$saturate});
+  -webkit-backdrop-filter: blur(#{$blur}) saturate(#{$saturate});
+}
+
+// Floating pill: glass body, thin border, soft inner highlight and drop shadow.
+@mixin pill($radius: var(--hypr-radius-pill, #{t.$radius-pill})) {
+  @include glass;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  border-radius: $radius;
+  border: 1px solid color-mix(in srgb, var(--hypr-border) 85%, transparent);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.08),
+    0 8px 24px rgba(0, 0, 0, 0.35);
+  color: var(--hypr-text);
+  transition:
+    border-color t.$dur-fast t.$ease-out-expo,
+    box-shadow t.$dur-med t.$ease-out-expo,
+    background t.$dur-med t.$ease-out-expo,
+    transform t.$dur-fast t.$ease-out-expo;
+}
+
+// Active / hovered pill: accent outline with a soft outer glow.
+@mixin pill-active {
+  border-color: var(--hypr-border-active);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.14),
+    0 0 0 1px color-mix(in srgb, var(--hypr-border-active) 35%, transparent),
+    0 0 18px color-mix(in srgb, var(--hypr-accent) 40%, transparent),
+    0 8px 24px rgba(0, 0, 0, 0.35);
+}
+
+// Rounded frosted panel (launcher, notification center, settings).
+@mixin panel($radius: var(--hypr-radius-window, #{t.$radius-window})) {
+  @include glass($opacity: 0.82, $blur: 28px);
+  border-radius: $radius;
+  border: 1px solid var(--hypr-border);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.08),
+    0 24px 64px rgba(0, 0, 0, 0.55);
+  color: var(--hypr-text);
+}
+
+// Thin gradient border for the active window (Hyprland style).
+@mixin gradient-border($width: var(--hypr-border-width, 2px), $from: var(--hypr-accent), $to: var(--hypr-accent-alt)) {
+  position: relative;
+  &::before {
+    content: "";
+    position: absolute;
+    inset: calc(-1 * #{$width});
+    border-radius: inherit;
+    padding: $width;
+    background: linear-gradient(135deg, #{$from}, #{$to}, #{$from});
+    background-size: 200% 200%;
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+    pointer-events: none;
+    animation: hypr-border-flow 6s linear infinite;
+  }
+}
+
+// Keyboard focus ring using accent color.
+@mixin focus-ring {
+  &:focus-visible {
+    outline: 2px solid var(--hypr-accent);
+    outline-offset: 2px;
+  }
+}
+
+// Slim custom scrollbar.
+@mixin scrollbar {
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in srgb, var(--hypr-accent) 50%, transparent) transparent;
+  &::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+  &::-webkit-scrollbar-thumb {
+    background: color-mix(in srgb, var(--hypr-accent) 50%, transparent);
+    border-radius: t.$radius-pill;
+  }
+  &::-webkit-scrollbar-track {
+    background: transparent;
+  }
+}
+
+@mixin truncate {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  min-width: 0;
+}
+
+@mixin respond($bp) {
+  @media (max-width: $bp) {
+    @content;
+  }
+}
+
+@mixin reduced-motion {
+  @media (prefers-reduced-motion: reduce) {
+    @content;
+  }
+}
+
+// Emit CSS custom properties from a theme token map.
+@mixin emit-theme-vars($tokens) {
+  @each $key, $value in $tokens {
+    --hypr-#{$key}: #{$value};
+  }
+}

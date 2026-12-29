@@ -1,0 +1,26 @@
+{
+  "id": "cyber-lavender",
+  "name": "Cyber Lavender",
+  "author": "CypherDev121",
+  "mode": "dark",
+  "colors": {
+    "bg": "#0B0912",
+    "bgAlt": "#141020",
+    "surface": "#1A152B",
+    "surfaceAlt": "#241C3A",
+    "text": "#F4F0FF",
+    "textMuted": "#A79BC4",
+    "accent": "#C9A7FF",
+    "accentAlt": "#8B5CF6",
+    "border": "#3A2E5C",
+    "borderActive": "#C9A7FF",
+    "danger": "#FF6B8B",
+    "warning": "#FFC46B",
+    "success": "#6BE6A8",
+    "info": "#6BC8FF"
+  },
+  "glass": { "blur": 24, "opacity": 0.58, "saturate": 1.6 },
+  "radius": { "pill": 999, "window": 18 },
+  "borderWidth": 2,
+  "gaps": { "inner": 8, "outer": 12 }
+}

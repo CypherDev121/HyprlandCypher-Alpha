@@ -1,0 +1,26 @@
+{
+  "id": "dracula",
+  "name": "Dracula",
+  "author": "CypherDev121",
+  "mode": "dark",
+  "colors": {
+    "bg": "#1E1F29",
+    "bgAlt": "#21222C",
+    "surface": "#282A36",
+    "surfaceAlt": "#343746",
+    "text": "#F8F8F2",
+    "textMuted": "#B0B3C6",
+    "accent": "#BD93F9",
+    "accentAlt": "#FF79C6",
+    "border": "#44475A",
+    "borderActive": "#BD93F9",
+    "danger": "#FF5555",
+    "warning": "#F1FA8C",
+    "success": "#50FA7B",
+    "info": "#8BE9FD"
+  },
+  "glass": { "blur": 20, "opacity": 0.6, "saturate": 1.5 },
+  "radius": { "pill": 999, "window": 16 },
+  "borderWidth": 2,
+  "gaps": { "inner": 8, "outer": 12 }
+}

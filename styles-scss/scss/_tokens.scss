@@ -1,0 +1,74 @@
+// HyprlandCypher design tokens
+// Colors, type, spacing, radii, motion.
+
+// Cyber Lavender default palette
+$color-bg: #0b0912;
+$color-bg-alt: #141020;
+$color-surface: #1a152b;
+$color-surface-alt: #241c3a;
+$color-text: #f4f0ff;
+$color-text-muted: #a79bc4;
+$color-accent: #c9a7ff;
+$color-accent-alt: #8b5cf6;
+$color-border: #3a2e5c;
+$color-border-active: #c9a7ff;
+$color-danger: #ff6b8b;
+$color-warning: #ffc46b;
+$color-success: #6be6a8;
+$color-info: #6bc8ff;
+
+// Typography
+$font-sans: "Segoe UI Variable", "Segoe UI", "Inter", system-ui, -apple-system, sans-serif;
+$font-mono: "Cascadia Code", "JetBrains Mono", "Fira Code", Consolas, "Courier New", monospace;
+$text-xs: 0.6875rem;
+$text-sm: 0.75rem;
+$text-md: 0.8125rem;
+$text-lg: 0.9375rem;
+$text-xl: 1.25rem;
+$text-2xl: 1.75rem;
+$weight-regular: 400;
+$weight-medium: 500;
+$weight-semibold: 600;
+$weight-bold: 700;
+
+// Spacing
+$space-1: 2px;
+$space-2: 4px;
+$space-3: 6px;
+$space-4: 8px;
+$space-5: 12px;
+$space-6: 16px;
+$space-7: 20px;
+$space-8: 24px;
+$space-9: 32px;
+
+// Radii
+$radius-pill: 999px;
+$radius-window: 16px;
+$radius-sm: 8px;
+$radius-md: 12px;
+
+// Z-index scale
+$z-bar: 100;
+$z-widgets: 50;
+$z-overlay: 200;
+$z-panel: 300;
+$z-tooltip: 400;
+
+// Motion
+$ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+$ease-out-back: cubic-bezier(0.34, 1.56, 0.64, 1);
+$ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+$dur-fast: 140ms;
+$dur-med: 240ms;
+$dur-slow: 420ms;
+
+// Glass defaults
+$glass-blur: 22px;
+$glass-opacity: 0.6;
+$glass-saturate: 1.5;
+
+// Breakpoints
+$bp-sm: 720px;
+$bp-md: 1080px;
+$bp-lg: 1440px;

@@ -1,0 +1,26 @@
+{
+  "id": "solarized-dark",
+  "name": "Solarized Dark",
+  "author": "CypherDev121",
+  "mode": "dark",
+  "colors": {
+    "bg": "#002B36",
+    "bgAlt": "#073642",
+    "surface": "#073642",
+    "surfaceAlt": "#0B3E4B",
+    "text": "#EEE8D5",
+    "textMuted": "#93A1A1",
+    "accent": "#6C71C4",
+    "accentAlt": "#268BD2",
+    "border": "#0F4D5C",
+    "borderActive": "#6C71C4",
+    "danger": "#DC322F",
+    "warning": "#B58900",
+    "success": "#859900",
+    "info": "#2AA198"
+  },
+  "glass": { "blur": 18, "opacity": 0.64, "saturate": 1.35 },
+  "radius": { "pill": 999, "window": 14 },
+  "borderWidth": 2,
+  "gaps": { "inner": 8, "outer": 12 }
+}

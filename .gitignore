@@ -1,0 +1,21 @@
+# Build output
+/core-rs/target/
+/ui-svelte/dist/
+/ui-svelte/node_modules/
+/shared-ts/node_modules/
+/shared-ts/dist/
+/dist/
+*.pdb
+*.log
+
+# Local runtime state
+.env
+.env.*
+*.local.toml
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+/node_modules/

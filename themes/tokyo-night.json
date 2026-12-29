@@ -1,0 +1,26 @@
+{
+  "id": "tokyo-night",
+  "name": "Tokyo Night",
+  "author": "CypherDev121",
+  "mode": "dark",
+  "colors": {
+    "bg": "#1A1B26",
+    "bgAlt": "#16161E",
+    "surface": "#24283B",
+    "surfaceAlt": "#292E42",
+    "text": "#C0CAF5",
+    "textMuted": "#787C99",
+    "accent": "#7AA2F7",
+    "accentAlt": "#BB9AF7",
+    "border": "#3B4261",
+    "borderActive": "#7AA2F7",
+    "danger": "#F7768E",
+    "warning": "#E0AF68",
+    "success": "#9ECE6A",
+    "info": "#7DCFFF"
+  },
+  "glass": { "blur": 20, "opacity": 0.6, "saturate": 1.5 },
+  "radius": { "pill": 999, "window": 16 },
+  "borderWidth": 2,
+  "gaps": { "inner": 8, "outer": 12 }
+}

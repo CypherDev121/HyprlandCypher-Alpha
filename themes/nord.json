@@ -1,0 +1,26 @@
+{
+  "id": "nord",
+  "name": "Nord",
+  "author": "CypherDev121",
+  "mode": "dark",
+  "colors": {
+    "bg": "#2E3440",
+    "bgAlt": "#272B35",
+    "surface": "#3B4252",
+    "surfaceAlt": "#434C5E",
+    "text": "#ECEFF4",
+    "textMuted": "#A0AEC0",
+    "accent": "#88C0D0",
+    "accentAlt": "#B48EAD",
+    "border": "#4C566A",
+    "borderActive": "#88C0D0",
+    "danger": "#BF616A",
+    "warning": "#EBCB8B",
+    "success": "#A3BE8C",
+    "info": "#81A1C1"
+  },
+  "glass": { "blur": 20, "opacity": 0.6, "saturate": 1.4 },
+  "radius": { "pill": 999, "window": 16 },
+  "borderWidth": 2,
+  "gaps": { "inner": 8, "outer": 12 }
+}

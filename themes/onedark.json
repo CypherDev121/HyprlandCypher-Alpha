@@ -1,0 +1,26 @@
+{
+  "id": "onedark",
+  "name": "One Dark",
+  "author": "CypherDev121",
+  "mode": "dark",
+  "colors": {
+    "bg": "#1E2127",
+    "bgAlt": "#21252B",
+    "surface": "#282C34",
+    "surfaceAlt": "#2C313A",
+    "text": "#ABB2BF",
+    "textMuted": "#7F848E",
+    "accent": "#61AFEF",
+    "accentAlt": "#C678DD",
+    "border": "#3E4451",
+    "borderActive": "#61AFEF",
+    "danger": "#E06C75",
+    "warning": "#E5C07B",
+    "success": "#98C379",
+    "info": "#56B6C2"
+  },
+  "glass": { "blur": 18, "opacity": 0.62, "saturate": 1.4 },
+  "radius": { "pill": 999, "window": 14 },
+  "borderWidth": 2,
+  "gaps": { "inner": 8, "outer": 12 }
+}

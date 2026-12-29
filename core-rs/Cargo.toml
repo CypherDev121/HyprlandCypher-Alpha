@@ -1,0 +1,50 @@
+[package]
+name = "hyprlandcypher"
+version = "0.1.0"
+edition = "2021"
+description = "HyprlandCypher core daemon, CLI and Windows desktop orchestration"
+authors = ["CypherDev121"]
+license = "MIT"
+repository = "https://github.com/CypherDev121/HyprlandCypher"
+readme = "../README.md"
+
+[lib]
+name = "hyprlandcypher"
+path = "src/lib.rs"
+
+[[bin]]
+name = "HyprlandCypher"
+path = "src/main.rs"
+
+[dependencies]
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+toml = "1.2"
+clap = { version = "4.6", features = ["derive"] }
+dirs = "7.0"
+chrono = { version = "0.4", default-features = false, features = ["clock", "std"] }
+
+[target.'cfg(windows)'.dependencies]
+windows-sys = { version = "0.61", features = [
+  "Win32_Foundation",
+  "Win32_System_Threading",
+  "Win32_System_SystemInformation",
+  "Win32_System_Power",
+  "Win32_System_Performance",
+  "Win32_System_Diagnostics_ToolHelp",
+  "Win32_UI_WindowsAndMessaging",
+  "Win32_UI_Input_KeyboardAndMouse",
+  "Win32_Graphics_Dwm",
+  "Win32_NetworkManagement_IpHelper",
+  "Win32_NetworkManagement_Ndis",
+  "Win32_Graphics_Gdi",
+  "Win32_Media_Audio",
+  "Win32_System_Com",
+] }
+
+[profile.release]
+opt-level = "s"
+lto = true
+codegen-units = 1
+strip = true
+panic = "abort"

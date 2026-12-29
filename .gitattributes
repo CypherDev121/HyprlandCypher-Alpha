@@ -1,0 +1,16 @@
+* text=auto
+
+# Generated / data files: excluded from language statistics
+locales/*.json linguist-generated=true
+themes/*.json linguist-generated=true
+bun.lock linguist-generated=true
+core-rs/Cargo.lock linguist-generated=true
+
+# Documentation: excluded from language statistics
+README.md linguist-documentation=true
+CHANGELOG.md linguist-documentation=true
+SECURITY.md linguist-documentation=true
+LICENSE linguist-documentation=true
+wiki/*.md linguist-documentation=true
+docs/*.md linguist-documentation=true
+installer/nsis/*.md linguist-documentation=true
