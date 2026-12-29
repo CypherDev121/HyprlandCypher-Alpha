@@ -4,6 +4,23 @@ All notable changes to HyprlandCypher are documented in this file.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)
 and the project uses [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Fixed
+
+- Installer and uninstaller no longer corrupt `HKCU\Environment\Path`. They now use
+  shared `HyprPath.nsh` helpers that add or remove only the exact install folder, keep
+  every other entry in order, delete the value when no entry is left, never rewrite
+  a PATH that does not list the app, and skip PATH values that are too long for NSIS
+  strings instead of truncating them.
+- Silent uninstaller now exits with code 0 instead of 2.
+
+### Notes
+
+- Users of the initial v0.1.0 uninstaller whose `HKCU\Environment\Path` was corrupted
+  should delete that value (or repair it) once. The new Setup also runs an older
+  installed uninstaller before upgrading, so repair PATH first if you still have it.
+
 ## [0.1.0] - 2026-12-29
 
 ### Added

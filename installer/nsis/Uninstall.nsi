@@ -6,9 +6,7 @@ Unicode true
 
 !include "MUI2.nsh"
 !include "FileFunc.nsh"
-!include "StrFunc.nsh"
-
-${StrStr}
+!include "HyprPath.nsh"
 
 !ifndef VERSION
   !define VERSION "0.1.0"
@@ -81,9 +79,11 @@ Section "Remove ${APP_NAME}"
       Rename "$TEMP\Uninstall.exe" "$TEMP\HyprlandCypher-Uninstall.exe"
       IfSilent 0 relaunch_gui
         Exec '"$TEMP\HyprlandCypher-Uninstall.exe" /S'
+        SetErrorLevel 0
         Quit
       relaunch_gui:
         Exec '"$TEMP\HyprlandCypher-Uninstall.exe"'
+        SetErrorLevel 0
         Quit
   no_relaunch:
 
@@ -135,45 +135,32 @@ Section "Remove ${APP_NAME}"
 
   ; ------------------------------------------------------------------
   ; 5. Remove $INSTDIR from the user PATH (HKCU\Environment\Path).
+  ;    Only the exact $INSTDIR token is removed; every other entry is kept.
+  ;    The value is deleted when no entry is left, and never rewritten when
+  ;    $INSTDIR is not listed. PATH values of ${HYPR_PATH_MAX}+ characters are
+  ;    left alone because NSIS strings stop at 1024 chars.
   ; ------------------------------------------------------------------
   ReadRegStr $2 HKCU "Environment" "Path"
   StrCmp $2 "" path_done
-  StrCpy $8 ""            ; rebuilt PATH
-  StrCpy $2 "$2;"
-  path_loop:
-    StrCmp $2 "" path_store
-    StrCpy $0 $2 1
-    StrCmp $0 ";" 0 path_token
-      StrCpy $2 $2 "" 1
-      Goto path_loop
-    path_token:
-    ${StrStr} $1 $2 ";"
-    StrCmp $1 "" path_store
-    StrLen $4 $2
-    StrLen $5 $1
-    IntOp $6 $4 - $5      ; length of the current token
-    StrCpy $3 $2 $6
-    StrCpy $2 $2 "" $5    ; advance past the ';'
-    StrCmp $3 "" path_loop
-    StrCmp $3 "$INSTDIR" 0 path_keep
-      Goto path_loop
-    path_keep:
-    StrCmp $8 "" 0 path_append
-      StrCpy $8 "$3"
-      Goto path_loop
-    path_append:
-      StrCpy $8 "$8;$3"
-      Goto path_loop
-  path_store:
-    StrCmp $8 "" 0 path_write
-      DetailPrint "Removing ${APP_NAME} from the user PATH..."
-      DeleteRegValue HKCU "Environment" "Path"
-      Goto path_broadcast
-    path_write:
-      DetailPrint "Updating the user PATH..."
-      WriteRegExpandStr HKCU "Environment" "Path" "$8"
-    path_broadcast:
-      !insertmacro BroadcastEnvChange
+  StrLen $4 $2
+  IntCmp $4 ${HYPR_PATH_MAX} path_too_long path_check path_too_long
+  path_check:
+  !insertmacro HyprPathHasEntry "$2" $3
+  StrCmp $3 "1" path_strip path_done
+  path_strip:
+  !insertmacro HyprPathRemoveEntry "$2" $8
+  StrCmp $8 "" 0 path_write
+    DetailPrint "Removing ${APP_NAME} from the user PATH..."
+    DeleteRegValue HKCU "Environment" "Path"
+    Goto path_broadcast
+  path_write:
+    DetailPrint "Updating the user PATH..."
+    WriteRegExpandStr HKCU "Environment" "Path" "$8"
+  path_broadcast:
+    !insertmacro BroadcastEnvChange
+    Goto path_done
+  path_too_long:
+    DetailPrint "User PATH is too long to edit safely; skipped."
   path_done:
 
   ; ------------------------------------------------------------------

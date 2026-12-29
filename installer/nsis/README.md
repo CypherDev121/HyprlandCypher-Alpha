@@ -1,6 +1,6 @@
 # HyprlandCypher NSIS installer
 
-Two NSIS 3 scripts, English UI, per-user install (no administrator rights):
+Two NSIS 3 scripts, English UI, per-user install (no administrator rights), plus the shared `HyprPath.nsh` PATH helpers:
 
 | Script | Output | Purpose |
 | --- | --- | --- |
@@ -47,3 +47,8 @@ powershell -ExecutionPolicy Bypass -File scripts\build-installer.ps1 -Version 0.
 - Uninstaller entry: `HKCU\Software\Microsoft\Windows\CurrentVersion\Uninstall\HyprlandCypher`.
 - Autostart entry: `HKCU\Software\Microsoft\Windows\CurrentVersion\Run` value `HyprlandCypher`.
 - PATH entry: `HKCU\Environment` value `Path`; a `WM_SETTINGCHANGE` broadcast is sent after every change.
+- PATH edits use `HyprPath.nsh`: only the exact install folder token is added or removed
+  (an optional trailing backslash is accepted), other entries are kept in order, the
+  value is deleted when no entry is left, and a PATH that does not list the app is never
+  rewritten. PATH values at or above `HYPR_PATH_MAX` (1000 characters), or that would
+  reach it after adding the install folder, are left untouched instead of being truncated.

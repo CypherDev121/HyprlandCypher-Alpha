@@ -7,9 +7,7 @@ Unicode true
 !include "MUI2.nsh"
 !include "LogicLib.nsh"
 !include "FileFunc.nsh"
-!include "StrFunc.nsh"
-
-${StrStr}
+!include "HyprPath.nsh"
 
 !ifndef VERSION
   !define VERSION "0.1.0"
@@ -147,34 +145,27 @@ SectionEnd
 Section "Add to PATH (CLI)" SecPath
   ReadRegStr $2 HKCU "Environment" "Path"
 
-  ; Check whether $INSTDIR is already listed.
-  StrCpy $5 "$2;"
-  path_loop:
-    StrCmp $5 "" path_not_found
-    StrCpy $0 $5 1
-    StrCmp $0 ";" 0 path_token
-      StrCpy $5 $5 "" 1
-      Goto path_loop
-    path_token:
-    ${StrStr} $1 $5 ";"
-    StrCmp $1 "" path_not_found
-    StrLen $7 $5
-    StrLen $8 $1
-    IntOp $9 $7 - $8
-    StrCpy $6 $5 $9
-    StrCpy $5 $5 "" $8
-    StrCmp $6 "" path_loop
-    StrCmp $6 "$INSTDIR" path_found path_loop
-
-  path_not_found:
-    StrCmp $2 "" path_empty
-      StrCpy $2 "$2;$INSTDIR"
-      Goto path_write
-    path_empty:
-      StrCpy $2 "$INSTDIR"
-    path_write:
-      WriteRegExpandStr HKCU "Environment" "Path" "$2"
-      !insertmacro BroadcastEnvChange
+  ; Skip the update when $INSTDIR is already listed or when the existing value
+  ; or the new value would reach ${HYPR_PATH_MAX} characters (NSIS strings stop at
+  ; 1024 chars): never truncate an existing user PATH.
+  !insertmacro HyprPathHasEntry "$2" $3
+  StrCmp $3 "1" path_found
+  StrCmp $2 "" path_write_empty
+  StrLen $4 $2
+  StrLen $5 $INSTDIR
+  IntOp $4 $4 + $5
+  IntOp $4 $4 + 1
+  IntCmp $4 ${HYPR_PATH_MAX} path_append path_append path_too_long
+  path_append:
+    WriteRegExpandStr HKCU "Environment" "Path" "$2;$INSTDIR"
+    Goto path_written
+  path_write_empty:
+    WriteRegExpandStr HKCU "Environment" "Path" "$INSTDIR"
+  path_written:
+    !insertmacro BroadcastEnvChange
+    Goto path_found
+  path_too_long:
+    DetailPrint "User PATH is too long to edit safely; skipped."
   path_found:
 SectionEnd
 
